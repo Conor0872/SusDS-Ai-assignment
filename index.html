@@ -102,10 +102,285 @@ Moves: <span id="moves">0</span>
 </div>
 
 <button onclick="shufflePuzzle()">Shuffle Puzzle</button>
+<button onclick="solvePuzzle()">Solve Puzzle</button>
 
 <div id="board"></div>
 
 <script>
+
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDG Sliding Puzzle</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+    text-align:center;
+}
+
+h1{
+    color:#333;
+}
+
+#info{
+    margin:15px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+#board{
+    display:grid;
+    grid-template-columns: repeat(6, 110px);
+    gap:6px;
+    justify-content:center;
+    margin:20px auto;
+}
+
+.tile{
+    width:110px;
+    height:90px;
+    color:white;
+    cursor:pointer;
+    border-radius:8px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    font-size:12px;
+    font-weight:bold;
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
+    transition:.15s;
+    padding:4px;
+    text-align:center;
+}
+
+.tile:hover{
+    transform:scale(1.03);
+}
+
+.empty{
+    background:#d9d9d9;
+    box-shadow:none;
+    cursor:default;
+}
+
+button{
+    padding:10px 18px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    background:#0a6ed1;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0854a0;
+}
+
+@media (max-width:900px){
+
+#board{
+    grid-template-columns: repeat(3, 95px);
+}
+
+.tile{
+    width:95px;
+    height:85px;
+    font-size:11px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌍 Sustainable Development Goals Sliding Puzzle</h1>
+
+<p>
+Arrange the 17 Sustainable Development Goals in numerical order using the empty space.
+</p>
+
+<div id="info">
+Moves: <span id="moves">0</span>
+</div>
+
+<button onclick="shufflePuzzle()">Shuffle Puzzle</button>
+<button onclick="solvePuzzle()">Solve Puzzle</button>
+
+    function solvePuzzle(){
+
+    tiles = [];
+
+    for(let i = 1; i <= 17; i++){
+        tiles.push(i);
+    }
+
+    tiles.push(0);
+
+    moves = 0;
+    document.getElementById('moves').textContent = moves;
+
+    drawBoard();
+
+    setTimeout(() => {
+        alert("✅ Puzzle Solved!");
+    }, 100);
+}
+
+<div id="board"></div>
+
+<script>
+
+const goals = [
+
+{num:1,name:"No Poverty",color:"#E5243B"},
+{num:2,name:"Zero Hunger",color:"#DDA63A"},
+{num:3,name:"Good Health",color:"#4C9F38"},
+{num:4,name:"Quality Education",color:"#C5192D"},
+{num:5,name:"Gender Equality",color:"#FF3A21"},
+{num:6,name:"Clean Water",color:"#26BDE2"},
+{num:7,name:"Clean Energy",color:"#FCC30B"},
+{num:8,name:"Decent Work",color:"#A21942"},
+{num:9,name:"Industry & Innovation",color:"#FD6925"},
+{num:10,name:"Reduced Inequalities",color:"#DD1367"},
+{num:11,name:"Sustainable Cities",color:"#FD9D24"},
+{num:12,name:"Responsible Consumption",color:"#BF8B2E"},
+{num:13,name:"Climate Action",color:"#3F7E44"},
+{num:14,name:"Life Below Water",color:"#0A97D9"},
+{num:15,name:"Life on Land",color:"#56C02B"},
+{num:16,name:"Peace & Justice",color:"#00689D"},
+{num:17,name:"Partnerships",color:"#19486A"}
+
+];
+
+let tiles = [...Array(17).keys()].map(i=>i+1);
+tiles.push(0);
+
+let moves = 0;
+
+const board = document.getElementById('board');
+
+function drawBoard(){
+
+    board.innerHTML='';
+
+    tiles.forEach(value=>{
+
+        const div=document.createElement('div');
+
+        if(value===0){
+            div.className='tile empty';
+        }
+        else{
+
+            const goal=goals[value-1];
+
+            div.className='tile';
+            div.style.background=goal.color;
+
+            div.innerHTML=
+            `<div style="font-size:22px">${goal.num}</div>
+             <div>${goal.name}</div>`;
+
+            div.onclick=()=>moveTile(value);
+        }
+
+        board.appendChild(div);
+    });
+}
+
+function moveTile(value){
+
+    const tileIndex=tiles.indexOf(value);
+    const emptyIndex=tiles.indexOf(0);
+
+    const tileRow=Math.floor(tileIndex/6);
+    const tileCol=tileIndex%6;
+
+    const emptyRow=Math.floor(emptyIndex/6);
+    const emptyCol=emptyIndex%6;
+
+    const adjacent =
+        Math.abs(tileRow-emptyRow)+
+        Math.abs(tileCol-emptyCol)===1;
+
+    if(adjacent){
+
+        [tiles[tileIndex],tiles[emptyIndex]]
+        =
+        [tiles[emptyIndex],tiles[tileIndex]];
+
+        moves++;
+        document.getElementById('moves').textContent=moves;
+
+        drawBoard();
+
+        if(checkWin()){
+            setTimeout(()=>{
+                alert(
+                "🎉 Congratulations!\n\nYou solved the SDG puzzle in "
+                + moves +
+                " moves.");
+            },100);
+        }
+    }
+}
+
+function checkWin(){
+
+    for(let i=0;i<17;i++){
+        if(tiles[i]!==i+1){
+            return false;
+        }
+    }
+
+    return tiles[17]===0;
+}
+
+function shufflePuzzle(){
+
+    for(let i=0;i<500;i++){
+
+        const emptyIndex=tiles.indexOf(0);
+
+        const row=Math.floor(emptyIndex/6);
+        const col=emptyIndex%6;
+
+        const neighbours=[];
+
+        if(row>0) neighbours.push(emptyIndex-6);
+        if(row<2) neighbours.push(emptyIndex+6);
+        if(col>0) neighbours.push(emptyIndex-1);
+        if(col<5) neighbours.push(emptyIndex+1);
+
+        const random=
+        neighbours[Math.floor(Math.random()*neighbours.length)];
+
+        [tiles[emptyIndex],tiles[random]]
+        =
+        [tiles[random],tiles[emptyIndex]];
+    }
+
+    moves=0;
+    document.getElementById('moves').textContent=0;
+    drawBoard();
+}
+
+drawBoard();
+shufflePuzzle();
+
+</script>
+
+</body>
+</html>
+
 
 const goals = [
 
